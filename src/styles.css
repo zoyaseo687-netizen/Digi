@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@layer base{body{background:var(--bg);color:var(--ink);font-family:var(--font),sans-serif;line-height:1.65}h1,h2{font-family:var(--head),serif;color:var(--secondary);line-height:1.2}}
+.wrap{max-width:68rem;margin:auto;padding-inline:1.25rem}
+.btn{display:inline-block;background:var(--btn);color:var(--btn-ink);padding:.8rem 1.8rem;border-radius:var(--radius);font-weight:600}

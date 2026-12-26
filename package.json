@@ -1,0 +1,4 @@
+{"name":"eb7-digital-store","private":true,"type":"module","engines":{"node":">=22.23.4"},
+"scripts":{"dev":"astro dev","check":"astro check","build":"node scripts/validate.mjs && astro build","test":"python3 tests/qa.py"},
+"dependencies":{"astro":"7.5.3","tailwindcss":"4.3.5","@tailwindcss/vite":"4.3.5"},
+"devDependencies":{"@astrojs/check":"0.9.12","typescript":"5.9.3"}}

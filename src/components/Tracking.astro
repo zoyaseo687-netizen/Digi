@@ -1,0 +1,24 @@
+---
+import m from '../content/marketing.json';
+const c:any=m, ok=(v:string,r:RegExp)=>r.test(v??'')?v:'';
+const ga=ok(c.gaId,/^G-[A-Z0-9]+$/), meta=ok(c.metaPixelId,/^\d+$/), pin=ok(c.pinterestId,/^\d+$/);
+---
+{(ga||meta||pin)&&<div id="consent" hidden data-ga={ga} data-meta={meta} data-pin={pin} class="fixed bottom-0 inset-x-0 p-4 flex flex-wrap gap-4 justify-center border-t" style="background:var(--bg)"><p>{c.consentText}</p><button class="btn" data-yes>Accept</button><button class="underline" data-no>Decline</button></div>}
+<script>
+const w=window as any, box=document.getElementById('consent');
+if(box){
+ const {ga,meta,pin}=box.dataset, key='consent';
+ const load=(src:string)=>{const s=document.createElement('script');s.async=true;s.src=src;document.head.append(s)};
+ const start=()=>{
+  const product=location.pathname.startsWith('/products/')||!!document.querySelector('article [data-buy]');
+  if(ga){w.dataLayer=[];w.gtag=function(){w.dataLayer.push(arguments)};w.gtag('js',new Date());w.gtag('config',ga);load('https://www.googletagmanager.com/gtag/js?id='+ga);if(product)w.gtag('event','view_item')}
+  if(meta){const f:any=w.fbq=(...a:any[])=>f.callMethod?f.callMethod(...a):f.queue.push(a);f.queue=[];f.loaded=true;f.version='2.0';f('init',meta);f('track','PageView');if(product)f('track','ViewContent');load('https://connect.facebook.net/en_US/fbevents.js')}
+  if(pin){const t:any=w.pintrk=(...a:any[])=>t.queue.push(a);t.queue=[];t.version='3.0';t('load',pin);t('page');if(product)t('track','pagevisit');load('https://s.pinimg.com/ct/core.js')}
+  document.addEventListener('click',e=>{if(!(e.target as Element).closest('[data-buy]'))return;w.gtag?.('event','begin_checkout');w.fbq?.('track','InitiateCheckout');w.pintrk?.('track','custom',{event_name:'checkout_click'})});
+ };
+ let choice:string|null=null;try{choice=localStorage.getItem(key)}catch{}
+ const set=(v:string)=>{try{localStorage.setItem(key,v)}catch{};box.hidden=true;if(v==='yes')start()};
+ if(choice==='yes')start();else if(!choice)box.hidden=false;
+ box.querySelector('[data-yes]')!.addEventListener('click',()=>set('yes'));box.querySelector('[data-no]')!.addEventListener('click',()=>set('no'));
+}
+</script>

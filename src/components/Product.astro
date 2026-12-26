@@ -1,0 +1,20 @@
+---
+import Picture from './Picture.astro';
+const {p}=Astro.props; const d=p.data;
+const money=(n:number)=>new Intl.NumberFormat('en',{style:'currency',currency:d.currency}).format(n);
+const sale=d.salePrice!=null&&d.salePrice<d.price;
+const rows=[['What’s included',d.details?.included],['File formats',d.details?.formats],['Dimensions and resolution',d.details?.dimensions],['Printing',d.details?.printing],['How to use',d.details?.usage],['License',d.details?.license]].filter(r=>r[1]);
+---
+<article class="product grid gap-10 md:grid-cols-2">
+ <div class="grid gap-3 content-start">{[d.image,...(d.gallery??[])].filter((x,i)=>i===0||x).map(x=><Picture src={x} alt={d.alt||d.title}/>)}</div>
+ <div>
+  {d.badge&&<p class="text-sm">{d.badge}</p>}<h1 class="text-4xl mb-3">{d.title}</h1><p>{d.summary}</p>
+  <p class="text-2xl my-5">{sale&&<s class="opacity-60 mr-2">{money(d.price)}</s>}{money(sale?d.salePrice:d.price)}</p>
+  {d.checkout?<a class="btn" data-buy href={d.checkout}>Buy now</a>:<button class="btn opacity-50" disabled>Not available to buy yet</button>}
+  <p class="text-sm mt-3">Digital download. No physical item is shipped. Payment and delivery are handled by Polar.</p>
+  {d.description&&<p class="mt-8 whitespace-pre-line">{d.description}</p>}
+  {rows.map(([h,v])=><><h2 class="text-xl mt-6">{h}</h2><p class="whitespace-pre-line">{v}</p></>)}
+ {d.features?.length>0&&<ul class="list-disc pl-5 mt-6">{d.features.map((f:string)=><li>{f}</li>)}</ul>}
+  {d.faqs?.filter((f:any)=>f.question&&f.answer).map((f:any)=><details class="mt-4"><summary>{f.question}</summary><p>{f.answer}</p></details>)}
+ </div>
+</article>

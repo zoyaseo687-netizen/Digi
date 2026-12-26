@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';import Grid from '../../components/Grid.astro';import Product from '../../components/Product.astro';import {products} from '../../lib/data';
+export async function getStaticPaths(){return (await products()).map(p=>({params:{slug:p.id},props:{p}}))}
+const {p}=Astro.props; const d=p.data;
+const related=(await products()).filter(o=>o.id!==p.id&&d.category&&o.data.category===d.category).slice(0,3);
+const ld=JSON.stringify({'@context':'https://schema.org','@type':'Product',name:d.title,description:d.summary,offers:{'@type':'Offer',price:d.salePrice!=null&&d.salePrice<d.price?d.salePrice:d.price,priceCurrency:d.currency,availability:d.checkout?'https://schema.org/InStock':'https://schema.org/OutOfStock'}}).replace(/</g,'\\u003c');
+---
+<Base title={p.data.seo?.title||p.data.title} description={p.data.seo?.description||p.data.summary}><Product p={p}/><script type="application/ld+json" is:inline set:html={ld}/>{related.length>0&&<section class="mt-12"><h2 class="text-2xl mb-4">Related products</h2><Grid items={related}/></section>}</Base>

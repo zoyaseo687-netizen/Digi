@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';import Product from '../components/Product.astro';import Picture from '../components/Picture.astro';
+import s from '../content/settings.json';import {products,safe} from '../lib/data';
+import h from '../content/homepage.json';import m from '../content/marketing.json';import Grid from '../components/Grid.astro';
+const all=await products(); const hp:any=h, mk:any=m;
+const single=all.length>0&&(hp.layout==='single'||(hp.layout!=='grid'&&all.length===1));
+---
+<Base>
+{all.length===0?<><h1 class="text-4xl">{hp.emptyTitle||'Coming soon'}</h1><p>{s.tagline}</p></>:<>
+{(hp.headline||hp.intro||hp.image)&&<section class="hero mb-10"><div><h1 class="text-4xl">{hp.headline}</h1><p>{hp.intro}</p></div>{hp.image&&<Picture src={hp.image} alt={hp.headline||s.name}/>}</section>}
+{single?<Product p={all[0]}/>:<><Grid items={all}/></>}</>}
+{safe(mk.newsletterUrl)&&<p class="mt-10"><a class="btn" href={mk.newsletterUrl}>Join the newsletter</a></p>}
+</Base>

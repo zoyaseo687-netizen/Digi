@@ -1,0 +1,37 @@
+---
+import Picture from './Picture.astro';
+import {categories} from '../lib/data';
+const {items}=Astro.props; const tools=items.length>=6, cats=tools?await categories():[];
+const price=(d:any)=>d.salePrice!=null&&d.salePrice<d.price?d.salePrice:d.price;
+---
+<div data-shop>{tools&&<div class="flex flex-wrap gap-3 mb-6">
+<input data-q type="search" placeholder="Search products" aria-label="Search products" class="border p-2 grow"/>
+{cats.length>0&&<select data-cat aria-label="Category" class="border p-2"><option value="">All categories</option>{cats.map(c=><option value={c.id}>{c.data.name}</option>)}</select>}
+<input data-max type="number" min="0" placeholder="Maximum price" aria-label="Maximum price" class="border p-2 w-40"/>
+<select data-sort aria-label="Sort" class="border p-2"><option value="">Featured</option><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
+<label class="p-2"><input data-feat type="checkbox"/> Featured only</label><button data-clear class="underline">Clear filters</button></div>}
+<p data-empty hidden>No products match. Try clearing the filters.</p>
+<ul class="products grid gap-8 sm:grid-cols-2 lg:grid-cols-3">{items.map((p:any)=><li class="card" data-cat={p.data.category??''} data-price={price(p.data)} data-date={p.data.date?+p.data.date:0} data-feat={p.data.featured?1:0} data-k={[p.data.title,p.data.summary,...(p.data.tags??[])].join(' ').toLowerCase()}><a href={`/products/${p.id}/`}><Picture src={p.data.image} alt={p.data.alt||p.data.title}/>{p.data.badge&&<span class="text-sm">{p.data.badge}</span>}<h2 class="text-xl mt-3">{p.data.title}</h2></a></li>)}</ul>
+{tools&&<nav aria-label="Pages" class="flex gap-4 justify-center mt-8" data-pages hidden><button data-prev class="btn">Previous</button><span data-n></span><button data-next class="btn">Next</button></nav>}</div>
+<script>
+document.querySelectorAll<HTMLElement>('[data-shop]').forEach(shop=>{
+ const $=<T extends Element=HTMLInputElement>(s:string)=>shop.querySelector<T>(s);
+ const q=$('input[data-q]'); if(!q)return;
+ const list=$<HTMLUListElement>('ul')!, all=[...list.children] as HTMLElement[], size=20; let page=1;
+ const cat=$<HTMLSelectElement>('select[data-cat]'), max=$('input[data-max]')!, sort=$<HTMLSelectElement>('select[data-sort]')!, feat=$('input[data-feat]')!, nav=$<HTMLElement>('[data-pages]')!;
+ const n=(e:HTMLElement,k:string)=>Number(e.dataset[k]);
+ const draw=()=>{
+  const hit=all.filter(e=>e.dataset.k!.includes(q.value.trim().toLowerCase())&&(!cat?.value||e.dataset.cat===cat.value)&&(!max.value||n(e,'price')<=+max.value)&&(!feat.checked||n(e,'feat')===1));
+  const s=sort.value; if(s)hit.sort((a,b)=>s==='new'?n(b,'date')-n(a,'date'):s==='low'?n(a,'price')-n(b,'price'):n(b,'price')-n(a,'price'));
+  const pages=Math.max(1,Math.ceil(hit.length/size)); page=Math.min(page,pages);
+  list.replaceChildren(...hit.slice((page-1)*size,page*size));
+  $<HTMLElement>('[data-empty]')!.hidden=hit.length>0; nav.hidden=pages<2;
+  $('[data-n]')!.textContent=`Page ${page} of ${pages}`;
+  $<HTMLButtonElement>('[data-prev]')!.disabled=page===1; $<HTMLButtonElement>('[data-next]')!.disabled=page===pages;
+ };
+ [q,cat,max,sort,feat].forEach(el=>el?.addEventListener('input',()=>{page=1;draw()}));
+ $('[data-clear]')!.addEventListener('click',()=>{q.value=max.value=sort.value='';if(cat)cat.value='';feat.checked=false;page=1;draw()});
+ $('[data-prev]')!.addEventListener('click',()=>{page--;draw()}); $('[data-next]')!.addEventListener('click',()=>{page++;draw()});
+ draw();
+});
+</script>

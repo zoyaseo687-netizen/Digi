@@ -1,0 +1,564 @@
+media:
+  input: src/assets/uploads
+  output: /src/assets/uploads
+  extensions:
+  - jpg
+  - jpeg
+  - png
+  - webp
+  - avif
+settings:
+  content:
+    merge: true
+content:
+- name: shop
+  label: My shop
+  type: group
+  items:
+  - name: products
+    label: Products
+    type: collection
+    path: src/content/products
+    filename:
+      template: '{primary}.json'
+      field: create
+    format: json
+    view:
+      primary: title
+    operations:
+      create: true
+      rename: true
+      delete: true
+    fields:
+    - name: title
+      label: Product title
+      type: string
+      required: true
+    - name: published
+      label: Show on website
+      type: boolean
+      description: Off keeps this as a hidden draft.
+      default: false
+    - name: date
+      label: Date added
+      type: date
+      description: Used for sorting by newest.
+    - name: image
+      label: Main picture
+      type: image
+      description: Upload preview images only. Do not upload your original paid digital product.
+    - name: gallery
+      label: Product mockups
+      type: image
+      description: Upload preview images only. Do not upload your original paid digital product.
+      list: true
+    - name: alt
+      label: Picture description
+      type: string
+      description: Describe the picture for people who cannot see it.
+    - name: price
+      label: Price
+      type: number
+      description: Enter the same price configured in Polar.
+      required: true
+    - name: salePrice
+      label: Sale price
+      type: number
+      description: Optional. Must be lower than the price, and match Polar.
+    - name: currency
+      label: Currency
+      type: select
+      default: USD
+      options:
+        values:
+        - value: USD
+          label: US dollar
+        - value: EUR
+          label: Euro
+        - value: GBP
+          label: British pound
+    - name: checkout
+      label: Polar checkout link
+      type: string
+      description: Create your product in Polar, generate its checkout link and paste it here.
+      pattern:
+        regex: ^https://(buy|sandbox)\.polar\.sh/\S+$
+        message: Paste the checkout link copied from Polar (it starts with https://buy.polar.sh/).
+    - name: summary
+      label: Short description
+      type: text
+      description: One or two sentences.
+      required: true
+    - name: description
+      label: Full description
+      type: text
+    - name: category
+      label: Category
+      type: reference
+      description: Add categories under Categories first.
+      options:
+        collection: categories
+        value: '{basename}'
+        label: '{primary}'
+    - name: tags
+      label: Search words
+      type: string
+      description: Add one word or phrase per line.
+      list: true
+    - name: features
+      label: Features and benefits
+      type: string
+      list: true
+    - name: featured
+      label: Feature this product
+      type: boolean
+      description: Featured products appear first.
+      default: false
+    - name: badge
+      label: Badge
+      type: string
+      description: 'For example: New. Leave empty for none.'
+    - name: details
+      label: File details and license
+      type: object
+      collapsible:
+        collapsed: true
+      fields:
+      - name: included
+        label: What's included
+        type: text
+      - name: formats
+        label: File formats
+        type: text
+      - name: dimensions
+        label: Dimensions and resolution
+        type: text
+      - name: printing
+        label: Printing instructions
+        type: text
+      - name: usage
+        label: How to use
+        type: text
+      - name: license
+        label: License
+        type: text
+    - name: faqs
+      label: Questions about this product
+      type: object
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{fields.question}'
+      fields:
+      - name: question
+        label: Question
+        type: string
+      - name: answer
+        label: Answer
+        type: text
+    - name: order
+      label: Position in shop
+      type: number
+      description: Smaller numbers appear first.
+      default: 10
+    - name: seo
+      label: Google listing (optional)
+      type: object
+      collapsible:
+        collapsed: true
+      fields:
+      - name: title
+        label: Title in Google
+        type: string
+        description: Leave empty to use the normal title.
+      - name: description
+        label: Description in Google
+        type: text
+        description: One or two sentences.
+  - name: categories
+    label: Categories
+    type: collection
+    path: src/content/categories
+    filename:
+      template: '{primary}.json'
+      field: create
+    format: json
+    view:
+      primary: name
+    operations:
+      create: true
+      rename: true
+      delete: true
+    fields:
+    - name: name
+      label: Category name
+      type: string
+      required: true
+    - name: description
+      label: Description
+      type: text
+    - name: seo
+      label: Google listing (optional)
+      type: object
+      collapsible:
+        collapsed: true
+      fields:
+      - name: title
+        label: Title in Google
+        type: string
+        description: Leave empty to use the normal title.
+      - name: description
+        label: Description in Google
+        type: text
+        description: One or two sentences.
+- name: look
+  label: Store design
+  type: group
+  items:
+  - name: settings
+    label: Store details
+    type: file
+    path: src/content/settings.json
+    fields:
+    - name: name
+      label: Store name
+      type: string
+      required: true
+    - name: tagline
+      label: Tagline
+      type: string
+      description: A short line saying what you sell.
+    - name: url
+      label: Website address
+      type: string
+      description: Your full address, starting with https://. Add it after your site is live.
+      pattern:
+        regex: ^https://\S+$
+        message: The address must start with https://
+    - name: email
+      label: Customer support email
+      type: string
+    - name: announcement
+      label: Announcement bar
+      type: string
+      description: Leave empty to hide it.
+    - name: social
+      label: Social media links
+      type: object
+      collapsible: true
+      fields:
+      - name: instagram
+        label: Instagram
+        type: string
+        description: Paste the full link, starting with https://
+      - name: pinterest
+        label: Pinterest
+        type: string
+        description: Paste the full link, starting with https://
+      - name: facebook
+        label: Facebook
+        type: string
+        description: Paste the full link, starting with https://
+      - name: tiktok
+        label: TikTok
+        type: string
+        description: Paste the full link, starting with https://
+      - name: youtube
+        label: YouTube
+        type: string
+        description: Paste the full link, starting with https://
+  - name: branding
+    label: Colours, logo and fonts
+    type: file
+    path: src/content/branding.json
+    fields:
+    - name: theme
+      label: Store theme
+      type: select
+      default: boutique
+      description: Changes the look of your store. Your products stay as they are.
+      options:
+        values:
+        - value: minimal
+          label: Minimal Studio
+        - value: boutique
+          label: Warm Boutique
+        - value: pastel
+          label: Creative Pastel
+        - value: business
+          label: Professional Business
+        - value: luxury
+          label: Luxury Editorial
+    - name: logo
+      label: Logo
+      type: image
+      description: A wide PNG works well. Without one, your store name is shown.
+    - name: favicon
+      label: Browser tab icon
+      type: image
+      description: A square PNG.
+    - name: customColors
+      label: Use my own colours
+      type: boolean
+      default: false
+      description: Off uses the theme colours. Switch on to use the colours below.
+    - name: primary
+      label: Main colour
+      type: color
+      description: Click to pick a colour.
+    - name: secondary
+      label: Heading colour
+      type: color
+      description: Click to pick a colour.
+    - name: background
+      label: Background colour
+      type: color
+      description: Click to pick a colour.
+    - name: text
+      label: Text colour
+      type: color
+      description: Click to pick a colour.
+    - name: button
+      label: Button colour
+      type: color
+      description: Click to pick a colour.
+    - name: buttonText
+      label: Button text colour
+      type: color
+      description: Click to pick a colour.
+    - name: headingFont
+      label: Heading font
+      type: select
+      default: theme
+      options:
+        values:
+        - value: theme
+          label: Theme default
+        - value: Inter
+          label: Inter
+        - value: Playfair Display
+          label: Playfair Display
+        - value: Fredoka
+          label: Fredoka
+        - value: Nunito
+          label: Nunito
+        - value: Source Sans 3
+          label: Source Sans 3
+        - value: Cormorant Garamond
+          label: Cormorant Garamond
+        - value: Jost
+          label: Jost
+        - value: Lora
+          label: Lora
+        - value: Poppins
+          label: Poppins
+    - name: bodyFont
+      label: Body font
+      type: select
+      default: theme
+      options:
+        values:
+        - value: theme
+          label: Theme default
+        - value: Inter
+          label: Inter
+        - value: Playfair Display
+          label: Playfair Display
+        - value: Fredoka
+          label: Fredoka
+        - value: Nunito
+          label: Nunito
+        - value: Source Sans 3
+          label: Source Sans 3
+        - value: Cormorant Garamond
+          label: Cormorant Garamond
+        - value: Jost
+          label: Jost
+        - value: Lora
+          label: Lora
+        - value: Poppins
+          label: Poppins
+    - name: radius
+      label: Button corners
+      type: select
+      default: theme
+      options:
+        values:
+        - value: theme
+          label: Theme default
+        - value: 0px
+          label: Square
+        - value: 4px
+          label: Slightly rounded
+        - value: 999px
+          label: Pill
+  - name: homepage
+    label: Homepage
+    type: file
+    path: src/content/homepage.json
+    fields:
+    - name: headline
+      label: Main headline
+      type: string
+    - name: intro
+      label: Introduction
+      type: text
+    - name: image
+      label: Banner picture
+      type: image
+    - name: layout
+      label: Product display
+      type: select
+      default: auto
+      options:
+        values:
+        - value: auto
+          label: Choose automatically
+        - value: single
+          label: Feature one product
+        - value: grid
+          label: Show a grid
+    - name: emptyTitle
+      label: Heading when there are no products
+      type: string
+      default: Coming soon
+- name: writing
+  label: Pages and blog
+  type: group
+  items:
+  - name: pages
+    label: About, FAQ and policies
+    type: collection
+    path: src/content/pages
+    filename:
+      template: '{primary}.md'
+      field: create
+    view:
+      primary: title
+    operations:
+      create: true
+      rename: true
+      delete: true
+    fields:
+    - name: title
+      label: Page title
+      type: string
+      required: true
+    - &id001
+      name: published
+      label: Show on website
+      type: boolean
+      description: Off keeps this as a hidden draft.
+      default: false
+    - &id002
+      name: body
+      label: Text
+      type: rich-text
+      description: Write as you would in a document.
+    - name: seo
+      label: Google listing (optional)
+      type: object
+      collapsible:
+        collapsed: true
+      fields:
+      - name: title
+        label: Title in Google
+        type: string
+        description: Leave empty to use the normal title.
+      - name: description
+        label: Description in Google
+        type: text
+        description: One or two sentences.
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: src/content/blog
+    filename:
+      template: '{primary}.md'
+      field: create
+    view:
+      primary: title
+    operations:
+      create: true
+      rename: true
+      delete: true
+    fields:
+    - name: title
+      label: Post title
+      type: string
+      required: true
+    - *id001
+    - name: date
+      label: Date
+      type: date
+    - name: image
+      label: Cover picture
+      type: image
+    - name: summary
+      label: Short summary
+      type: text
+    - *id002
+    - name: seo
+      label: Google listing (optional)
+      type: object
+      collapsible:
+        collapsed: true
+      fields:
+      - name: title
+        label: Title in Google
+        type: string
+        description: Leave empty to use the normal title.
+      - name: description
+        label: Description in Google
+        type: text
+        description: One or two sentences.
+- name: growth
+  label: Google and marketing
+  type: group
+  items:
+  - name: seo
+    label: Search engines (SEO)
+    type: file
+    path: src/content/seo.json
+    fields:
+    - name: title
+      label: Homepage title in Google
+      type: string
+    - name: description
+      label: Store description
+      type: text
+      description: Used in Google when a page has none of its own.
+    - name: image
+      label: Social sharing picture
+      type: image
+      description: Shown when your link is shared.
+    - name: googleVerification
+      label: Google Search Console code
+      type: string
+      description: Paste only the code inside content="...".
+  - name: marketing
+    label: Marketing
+    type: file
+    path: src/content/marketing.json
+    fields:
+    - name: gaId
+      label: Google Analytics ID
+      type: string
+      description: Starts with G-. Leave empty to switch off.
+    - name: metaPixelId
+      label: Meta Pixel ID
+      type: string
+      description: Numbers only.
+    - name: pinterestId
+      label: Pinterest Tag ID
+      type: string
+      description: Numbers only.
+    - name: newsletterUrl
+      label: Newsletter signup link
+      type: string
+      description: Link to your signup page.
+    - name: consentText
+      label: Cookie message
+      type: text
+      description: Visitors must accept before tracking starts.
+      default: We use cookies to measure visits.

@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro';import Grid from '../../components/Grid.astro';import {categories,products} from '../../lib/data';
+export async function getStaticPaths(){const all=await products();return (await categories()).map(c=>({params:{slug:c.id},props:{c,items:all.filter(p=>p.data.category===c.id)}}))}
+const {c,items}=Astro.props;
+---
+<Base title={c.data.seo?.title||c.data.name} description={c.data.seo?.description||c.data.description}><h1 class="text-4xl mb-4">{c.data.name}</h1><p class="mb-8">{c.data.description}</p><Grid items={items}/></Base>

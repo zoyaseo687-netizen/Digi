@@ -1,0 +1,7 @@
+---
+import {Image} from 'astro:assets';
+import {img} from '../lib/data';
+const {src,alt}=Astro.props; const file=img(src);
+---
+{file?<Image src={file} alt={alt} widths={[...[400,800].filter(w=>w<file.width),Math.min(file.width,1200)]} sizes="(min-width:800px) 50vw, 100vw" class="w-full h-auto"/>
+:<div class="aspect-[4/5] grid place-items-center border border-current/20 p-6 text-center">Preview image coming soon</div>}

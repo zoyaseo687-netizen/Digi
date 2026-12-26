@@ -1,0 +1,6 @@
+---
+import {render} from 'astro:content';import Base from '../layouts/Base.astro';import {infoPages} from '../lib/data';
+export async function getStaticPaths(){return (await infoPages()).map(e=>({params:{page:e.id},props:{e}}))}
+const {e}=Astro.props; const {Content}=await render(e);
+---
+<Base title={e.data.seo?.title||e.data.title} description={e.data.seo?.description}><h1 class="text-4xl mb-6">{e.data.title}</h1><Content/></Base>
