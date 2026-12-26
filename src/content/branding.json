@@ -1,7 +1,8 @@
 {
- "theme": "boutique",
- "customColors": false,
- "headingFont": "theme",
- "bodyFont": "theme",
- "radius": "theme"
+  "theme": "boutique",
+  "customColors": false,
+  "primary": "#CC0000",
+  "headingFont": "theme",
+  "bodyFont": "theme",
+  "radius": "theme"
 }
